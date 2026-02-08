@@ -38,22 +38,19 @@ def main():
     parser.add_argument("--dataset-name", default="cifar10", choices=["stl10", "cifar10"], help="dataset name")
     parser.add_argument("--arch", default="resnet50", type=str)
     parser.add_argument("--out-dim", default=128, type=int)  # only used to instantiate same SimCLR wrapper
-    parser.add_argument("--checkpoint", required=True, type=str)
-    parser.add_argument("--epochs", default=30, type=int)     # linear probing suele converger rápido
-    parser.add_argument("--batch-size", default=128, type=int)
-    parser.add_argument("--lr", default=0.1, type=float)
+    parser.add_argument("--checkpoint", default="runs/2026-02-08_17-15-35/checkpoint_0200.pth.tar", type=str)
+    parser.add_argument("--epochs", default=60, type=int)     # linear probing suele converger rápido
+    parser.add_argument("--batch-size", default=256, type=int)
     parser.add_argument("--workers", default=8, type=int)
     parser.add_argument("--disable-cuda", action="store_true")
     args = parser.parse_args()
 
-    run_dir = os.path.join("runs_linear_probe", os.path.basename(os.path.dirname(args.checkpoint)))
-    writer = SummaryWriter(log_dir=run_dir)
 
-    # guardar config para el informe (opcional pero útil)
-    with open(os.path.join(run_dir, "config.txt"), "w") as f:
-        for k, v in vars(args).items():
-            f.write(f"{k}: {v}\n")
-        f.write(f"checkpoint: {args.checkpoint}\n")
+    lr = 0.1
+    weight_decay = 0.0
+    
+    log_dir = os.path.join("runs_linear_probe", f"logs_lp_{args.epochs}_{args.batch_size}_{lr}_{weight_decay}")
+    writer = SummaryWriter(log_dir=log_dir)
 
     device = torch.device("cuda" if (torch.cuda.is_available() and not args.disable_cuda) else "cpu")
 
@@ -123,7 +120,7 @@ def main():
 
     # Representation dim
     clf = nn.Linear(D, 10).to(device)
-    opt = torch.optim.SGD(clf.parameters(), lr=0.1, momentum=0.9, weight_decay=0.0)
+    opt = torch.optim.SGD(clf.parameters(), lr=lr, momentum=0.9, weight_decay=weight_decay)
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=args.epochs)
 
     crit = nn.CrossEntropyLoss()
@@ -169,6 +166,11 @@ def main():
         writer.add_scalar("acc/test", acc, epoch)
         writer.add_scalar("lr", opt.param_groups[0]["lr"], epoch)
         writer.flush()
+        
+    # Save the trained linear classifier
+    os.makedirs("runs_linear_probe", exist_ok=True)
+    classifier_path = os.path.join("runs_linear_probe", f'linear_classifier_{args.epochs}_{args.batch_size}_{lr}_{weight_decay}.pth')
+    torch.save(clf.state_dict(), classifier_path)
 
 
 
