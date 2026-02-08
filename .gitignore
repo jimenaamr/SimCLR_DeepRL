@@ -1,0 +1,63 @@
+# ======================
+# Python
+# ======================
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# ======================
+# PyTorch / ML
+# ======================
+
+# TensorBoard logs
+events.out.tfevents.*
+
+# Datasets
+datasets/
+data/
+workdata/data/
+*.tar.gz
+*.zip
+
+# ======================
+# Experiments / outputs
+# ======================
+feature_eval/
+logs/
+results/
+
+# ======================
+# OS / Editor
+# ======================
+.DS_Store
+Thumbs.db
+
+# VSCode
+.vscode/
+
+# ======================
+# Config / secrets
+# ======================
+.env
+.env.*
+*.log
+
+# ======================
+# Misc
+# ======================
+.ipynb_checkpoints/
+
+
+results/
+ssh/
+uv_cache/
+runs/
+runs_linear_probe/
